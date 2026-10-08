@@ -89,7 +89,6 @@
 		99C1146710877380EBC55FD9 /* CallMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 303BA173088357A9233FE003 /* CallMonitor.swift */; };
 		9BC788D2F180C967FBFF14AB /* MagicIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E48131BF78F88DFF0CB3E192 /* MagicIntents.swift */; };
 		9CAF4275C647D0F5AA7516BE /* WordApiInputPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13A6FEAE10776B4BF6C6F04A /* WordApiInputPanel.swift */; };
-		EF187488AA7323B12558F5FD /* CallerNameSetupStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CEDC4E44EB5BD0902967336 /* CallerNameSetupStatusView.swift */; };
 		A1527BE9FA2E86C4B75BAB86 /* NotesPerformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5C269D939BB5F7D004EF20F /* NotesPerformView.swift */; };
 		A44853952E079252482E4F83 /* Prefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEA922A0D263D3309553D389 /* Prefs.swift */; };
 		A4614B1A536192430CFD5A9C /* StageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3305BEFC5DE85E1D1E566060 /* StageView.swift */; };
@@ -125,6 +124,7 @@
 		E6AFD06A3F393638BE5731B6 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8A83ABBC42C589B55EA84806 /* PrivacyInfo.xcprivacy */; };
 		E7CA81904A95C7FBED7C53D9 /* DialNumberFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1EB87806965D886C6FE1446 /* DialNumberFormatting.swift */; };
 		E88465E0B481CA795AB50C86 /* NotesContactSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22312604EAA954600AED69E /* NotesContactSettings.swift */; };
+		EF187488AA7323B12558F5FD /* CallerNameSetupStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CEDC4E44EB5BD0902967336 /* CallerNameSetupStatusView.swift */; };
 		F1A3FA0C9C18CB407A3B9F19 /* VoiceOpenAIPreflight.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF4C2F9A27E5FA837BB7116B /* VoiceOpenAIPreflight.swift */; };
 		F31464D57BF9700BFD4B2325 /* VoiceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 218281B22EB24031B59074EA /* VoiceSettings.swift */; };
 		F33C5A446182609089F4C384 /* VoiceInputCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46AF651BC85FB45939959E6E /* VoiceInputCard.swift */; };
@@ -180,7 +180,6 @@
 		101DBA24C3A8A6E5F8FF5942 /* ButtonKeyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ButtonKeyboard.swift; sourceTree = "<group>"; };
 		1281B461D25A6CC77A54696F /* MainShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainShellView.swift; sourceTree = "<group>"; };
 		13A6FEAE10776B4BF6C6F04A /* WordApiInputPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordApiInputPanel.swift; sourceTree = "<group>"; };
-		9CEDC4E44EB5BD0902967336 /* CallerNameSetupStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallerNameSetupStatusView.swift; sourceTree = "<group>"; };
 		15278D9105D3F5FF00D1BAD5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		157F18B545F0BC6C204DB511 /* ApiSongSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApiSongSession.swift; sourceTree = "<group>"; };
 		1632E6A6608418A102AFC4CF /* PerformLogReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformLogReporter.swift; sourceTree = "<group>"; };
@@ -244,7 +243,7 @@
 		82FCB8DF29F7ECE5781B9B78 /* StagePeek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StagePeek.swift; sourceTree = "<group>"; };
 		84A47F6CA835B6E782CEAD62 /* PerformHowItWorks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformHowItWorks.swift; sourceTree = "<group>"; };
 		876D35E2C35E579667BE51D4 /* VoiceSongSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceSongSession.swift; sourceTree = "<group>"; };
-		8A83ABBC42C589B55EA84806 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		8A83ABBC42C589B55EA84806 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		8CC0BDAA31FC35FD10BE1DC7 /* NotesSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesSettings.swift; sourceTree = "<group>"; };
 		8CCF4B2A04391ED446729DA8 /* RingtoneAudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingtoneAudioEngine.swift; sourceTree = "<group>"; };
 		8DF42FB07E26D2E83D7B1928 /* CarphoneDialLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarphoneDialLayout.swift; sourceTree = "<group>"; };
@@ -254,6 +253,7 @@
 		95741E05D5028025CDBF2012 /* WordApiContactShowState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordApiContactShowState.swift; sourceTree = "<group>"; };
 		97FA30F7FC2CD5EE14D65A2F /* SongPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongPicker.swift; sourceTree = "<group>"; };
 		9B1B8DC27EC42C698E3626F3 /* SongStorefront.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SongStorefront.swift; sourceTree = "<group>"; };
+		9CEDC4E44EB5BD0902967336 /* CallerNameSetupStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallerNameSetupStatusView.swift; sourceTree = "<group>"; };
 		9DF757E75BDC637EE99AFAEE /* WordApiContactViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordApiContactViews.swift; sourceTree = "<group>"; };
 		9F359F96C587AA8BC184B11A /* CardOCRProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardOCRProcessor.swift; sourceTree = "<group>"; };
 		9F397FA5E183D1BEAD1B8B9A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -945,7 +945,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 105;
+				CURRENT_PROJECT_VERSION = 106;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 6XSHKM2M34;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -976,8 +976,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = MagicCallCallDirectory/MagicCallCallDirectory.entitlements;
+				DEVELOPMENT_TEAM = 6XSHKM2M34;
 				INFOPLIST_FILE = MagicCallCallDirectory/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.nelson.tono.CallDirectory;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1020,7 +1025,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 105;
+				CURRENT_PROJECT_VERSION = 106;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 6XSHKM2M34;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1112,8 +1117,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = MagicCallCallDirectory/MagicCallCallDirectory.entitlements;
+				DEVELOPMENT_TEAM = 6XSHKM2M34;
 				INFOPLIST_FILE = MagicCallCallDirectory/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.nelson.tono.CallDirectory;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1156,7 +1166,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 105;
+				CURRENT_PROJECT_VERSION = 106;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 6XSHKM2M34;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1238,8 +1248,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = MagicCallCallDirectory/MagicCallCallDirectory.entitlements;
+				DEVELOPMENT_TEAM = 6XSHKM2M34;
 				INFOPLIST_FILE = MagicCallCallDirectory/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.nelson.tono.CallDirectory;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -1282,7 +1297,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 105;
+				CURRENT_PROJECT_VERSION = 106;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 6XSHKM2M34;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -1385,8 +1400,13 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = MagicCallCallDirectory/MagicCallCallDirectory.entitlements;
+				DEVELOPMENT_TEAM = 6XSHKM2M34;
 				INFOPLIST_FILE = MagicCallCallDirectory/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.nelson.tono.CallDirectory;
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
