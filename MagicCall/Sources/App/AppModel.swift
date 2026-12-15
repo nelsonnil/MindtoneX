@@ -88,6 +88,8 @@ final class AppModel: ObservableObject {
     private var autoTriggerCooldownUntil: CFTimeInterval = 0
     private var callSignalActive = false
     private var hadCallWhileArmed = false
+    /// Bumped on every manual play/stop so a pending no-call stand-down never cuts a manual trigger.
+    private var noCallStandDownToken = 0
     /// Interference ringtone could not start for this call: stay on the normal ringtone until the call ends.
     private var interferenceFallbackThisCall = false
     /// Flash interference with 2 songs: calls in this Perform where the hand already switched to a song.
@@ -859,9 +861,44 @@ final class AppModel: ObservableObject {
         callSignalActive = true
         dlog("[AUTO] → trigger desde \(source)")
         trigger(source: source)
+        if isAudible, calls.ringingIncomingCalls().isEmpty {
+            PerformUserLog.shared.log("Song started from an iPhone audio signal (\(source)) · no ringing call seen yet")
+            scheduleNoCallStandDown(origin: source)
+        }
+    }
+
+    /// Auto-trigger without a ringing call (audio interruption, route change…): if iOS still shows no live
+    /// call after the grace delays, the song stops and Perform waits silently for the real call.
+    private func scheduleNoCallStandDown(origin: String) {
+        noCallStandDownToken += 1
+        let token = noCallStandDownToken
+        for delay in [4.0, 8.0] {
+            onMain(after: delay) { [weak self] in
+                guard let self, token == self.noCallStandDownToken else { return }
+                self.standDownIfNoCall(reason: "\(origin) +\(Int(delay))s")
+            }
+        }
+    }
+
+    private func standDownIfNoCall(reason: String) {
+        guard isArmed, isAudible, !performed else { return }
+        guard calls.currentCalls.allSatisfy(\.hasEnded) else { return }
+        if interferenceShow.isActive { interferenceShow.stop(reason: "no call") }
+        audio.silence()
+        isAudible = false
+        callSignalActive = false
+        incomingCallID = nil
+        incomingDetectedAt = 0
+        PerformUserLog.shared.log("Song stopped · the iPhone shows no call (\(reason)) · still armed for the next call")
+        dlog("[TRIGGER] ■ stand-down sin llamada [\(reason)] · \(audio.snapshot())")
+    }
+
+    private func secondsSinceIncoming() -> Int {
+        incomingDetectedAt > 0 ? Int((CACurrentMediaTime() - incomingDetectedAt).rounded()) : 0
     }
 
     func toggleManual() {
+        noCallStandDownToken += 1
         if interferenceShow.awaitingHand {
             interferenceShow.forceHand(source: "volume")
             return
@@ -872,6 +909,7 @@ final class AppModel: ObservableObject {
     /// Back Tap / Action button (“Sonar canción”): while the interference ringtone waits for a hand,
     /// it stands in for the hand; otherwise it plays like any manual trigger.
     func manualTrigger(source: String) {
+        noCallStandDownToken += 1
         if interferenceShow.awaitingHand {
             interferenceShow.forceHand(source: source)
             return
@@ -1011,9 +1049,15 @@ final class AppModel: ObservableObject {
             CardSongSession.shared.callArrived(source: "CXCallObserver.incoming")
             attemptAutoTrigger(source: "CXCallObserver.incoming")
         case .connected:
-            if uuid == incomingCallID && Prefs.stopOnAnswer { silence(reason: "contestada") }
+            if uuid == incomingCallID {
+                PerformUserLog.shared.log("Call answered \(secondsSinceIncoming()) s after it arrived · by you, or by the iPhone itself (Live Voicemail / Call Screening)")
+                if Prefs.stopOnAnswer { silence(reason: "contestada") }
+            }
         case .ended:
             let wasOurs = uuid == incomingCallID
+            if wasOurs {
+                PerformUserLog.shared.log("Call ended \(secondsSinceIncoming()) s after it arrived")
+            }
             if isArmed && (wasOurs || isAudible || hadCallWhileArmed || callSignalActive) {
                 enterPerformedState(reason: "CXCall ended (ours=\(wasOurs))")
             }
@@ -1125,6 +1169,7 @@ final class AppModel: ObservableObject {
                 attemptAutoTrigger(source: "interruption.ended")
             } else {
                 dlog("[AUDIO] interruption.ended: no ringing call → standby only")
+                standDownIfNoCall(reason: "interruption ended")
                 ensureStandby()
             }
         @unknown default:
