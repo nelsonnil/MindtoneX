@@ -69,6 +69,21 @@ final class RingtoneAudioEngine: NSObject, AVAudioPlayerDelegate {
         AVAudioSession.sharedInstance().currentRoute.outputs.contains { $0.portType == .builtInSpeaker }
     }
 
+    /// Perform log (Release): where the sound goes and the media volume, in plain words.
+    static func userAudioSummary() -> String {
+        let session = AVAudioSession.sharedInstance()
+        let outputs = session.currentRoute.outputs
+        let route: String
+        if outputs.isEmpty {
+            route = "no audio output"
+        } else if isBuiltInSpeaker() {
+            route = "iPhone speaker"
+        } else {
+            route = outputs.map(\.portName).joined(separator: ", ")
+        }
+        return "\(route) · media volume \(Int((session.outputVolume * 100).rounded()))%"
+    }
+
     /// Best-effort iPhone speaker for Fake Perform (`overrideOutputAudioPort` is public; BT A2DP may ignore it).
     @discardableResult
     static func applyBuiltInSpeakerOverride(reason: String) -> Bool {
@@ -188,6 +203,14 @@ final class RingtoneAudioEngine: NSObject, AVAudioPlayerDelegate {
             }
             startTimer()
         }
+    }
+
+    /// iOS stopped the player without telling us (or it stalled): drop the audible state so the next
+    /// `makeAudible` calls `play()` again instead of only raising the volume.
+    func resetAfterSilentStop() {
+        isAudible = false
+        fadingAtLoopEdge = false
+        player?.pause()
     }
 
     /// - Parameter holdUntilExplicitPlay: Tras un toque «stop» en escena: pausa y no reinicia hot-standby hasta el próximo play.

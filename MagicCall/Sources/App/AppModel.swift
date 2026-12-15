@@ -90,6 +90,12 @@ final class AppModel: ObservableObject {
     private var hadCallWhileArmed = false
     /// Interference ringtone could not start for this call: stay on the normal ringtone until the call ends.
     private var interferenceFallbackThisCall = false
+    /// Ringing-call watchdog: consecutive polls where `isAudible` is true but nothing is actually playing.
+    private var stalledAudioPolls = 0
+    private var lastWatchdogPlayerTime: TimeInterval = -1
+    private var audioRestartsThisCall = 0
+    /// Perform log lines already written for the current call (keeps retries from flooding the log).
+    private var callAudioLogKeys: Set<String> = []
     /// Flash interference with 2 songs: calls in this Perform where the hand already switched to a song.
     /// The first such call plays song 1, every later call plays song 2.
     private var flashHandCallsThisPerform = 0
@@ -515,6 +521,11 @@ final class AppModel: ObservableObject {
         }
         PerformUserLog.shared.beginSession(inputLabel: PerformLogReporter.sessionTitle())
         PerformLogReporter.logConfiguredInputs()
+        resetCallAudioDiagnostics()
+        PerformUserLog.shared.log("Audio · \(RingtoneAudioEngine.userAudioSummary())\(Prefs.autoTrigger ? "" : " · auto-start on call OFF")")
+        if !RingtoneAudioEngine.isBuiltInSpeaker() {
+            PerformUserLog.shared.log("⚠️ Sound is not going to the iPhone speaker · disconnect Bluetooth / headphones / Watch audio")
+        }
         CallDirectorySync.reportPerformReadiness()
         dlog("══ ARMADO ══ \(selected.map { "\($0.title) — \($0.artist)" } ?? "?") · \(Prefs.summary())")
     }
@@ -589,6 +600,7 @@ final class AppModel: ObservableObject {
         interferenceShow.stop(reason: "input switch")
         interferenceFallbackThisCall = false
         flashHandCallsThisPerform = 0
+        resetCallAudioDiagnostics()
         cardVolumeHeadroomTask?.cancel()
         cardVolumeHeadroomTask = nil
         performed = false
@@ -741,6 +753,10 @@ final class AppModel: ObservableObject {
         autoTriggerCooldownUntil = 0
         interferenceShow.stop(reason: "performed")
         interferenceFallbackThisCall = false
+        if audioRestartsThisCall > 0 {
+            PerformUserLog.shared.log("Call ended · iOS stopped the song \(audioRestartsThisCall)× during this call (restarted each time)")
+        }
+        resetCallAudioDiagnostics()
         audio.stop()
         audio.player?.currentTime = 0
         isAudible = false
@@ -818,10 +834,16 @@ final class AppModel: ObservableObject {
         }
         guard loadState == .ready, currentAudio != nil else {
             dlog("[TRIGGER] “\(source)” ignorado: sin canción para este Perform (elige o deja que se bloquee una nueva)")
+            if hasLikelyIncomingCallSignal() {
+                logCallAudioOnce("noSong", "✗ Call ringing but no song is loaded yet (still searching or download failed)")
+            }
             return
         }
         if findsSongDuringPerform, !hasSongLockedForCurrentPerform() {
             dlog("[TRIGGER] “\(source)” ignorado: canción aún no bloqueada en este Perform")
+            if hasLikelyIncomingCallSignal() {
+                logCallAudioOnce("notLocked", "✗ Call ringing but the song is not locked yet for this perform")
+            }
             return
         }
         applyPerformancePlaybackVolume(reason: "trigger")
@@ -834,9 +856,83 @@ final class AppModel: ObservableObject {
         isAudible = ok
         let sinceCall = callSignalActive ? " · \(Int((t0 - incomingDetectedAt) * 1000)) ms desde señal llamada" : ""
         dlog("[TRIGGER] ▶︎ [\(source)] play=\(ok)\(sinceCall) · \(audio.snapshot())")
-        if !ok { schedulePlayRetries(origin: source) }
+        if ok {
+            logCallAudioOnce("playing", "Song started · \(RingtoneAudioEngine.userAudioSummary())")
+            lastWatchdogPlayerTime = -1
+            stalledAudioPolls = 0
+            scheduleUserPlaybackCheck()
+        } else {
+            let s = AVAudioSession.sharedInstance()
+            logCallAudioOnce("startFailed", "✗ iOS refused to start the song · retrying while the phone rings · other audio=\(s.isOtherAudioPlaying) silence hint=\(s.secondaryAudioShouldBeSilencedHint) · \(RingtoneAudioEngine.userAudioSummary())")
+            schedulePlayRetries(origin: source)
+        }
         scheduleHealthChecks(label: source)
         schedulePerformanceLoudnessRetries(origin: source)
+    }
+
+    /// Perform log (Release): one check per call that the song is really audible a moment after it started.
+    private func scheduleUserPlaybackCheck() {
+        onMain(after: 1.2) { [weak self] in
+            guard let self, self.isArmed, self.hasLikelyIncomingCallSignal() else { return }
+            if self.interferenceShow.isActive {
+                self.logCallAudioOnce("check", self.interferenceShow.isRunning
+                    ? "Check 1 s · interference audio running ✓"
+                    : "✗ Check 1 s · interference audio stopped by iOS")
+                return
+            }
+            let playing = self.isAudible && self.audio.player?.isPlaying == true
+            self.logCallAudioOnce("check", playing
+                ? "Check 1 s · song playing ✓ · \(RingtoneAudioEngine.userAudioSummary())"
+                : "✗ Check 1 s · song NOT playing · \(RingtoneAudioEngine.userAudioSummary())")
+        }
+    }
+
+    private func logCallAudioOnce(_ key: String, _ message: String) {
+        guard !callAudioLogKeys.contains(key) else { return }
+        callAudioLogKeys.insert(key)
+        PerformUserLog.shared.log(message)
+    }
+
+    private func resetCallAudioDiagnostics() {
+        callAudioLogKeys = []
+        stalledAudioPolls = 0
+        lastWatchdogPlayerTime = -1
+        audioRestartsThisCall = 0
+    }
+
+    /// While the phone rings, `isAudible` alone is not proof of sound: iOS can pause the player or stop the
+    /// interference engine with no interruption callback, and every retry path skips once `isAudible` is true.
+    /// Two stalled polls in a row (~0.7 s) → drop the audible state and trigger again.
+    private func verifyAudibleWhileRinging() {
+        let stalled: Bool
+        if interferenceShow.isActive {
+            stalled = !interferenceShow.isRunning
+        } else {
+            let time = audio.player?.currentTime ?? -1
+            let advancing = time != lastWatchdogPlayerTime
+            lastWatchdogPlayerTime = time
+            stalled = audio.player?.isPlaying != true || !advancing
+        }
+        guard stalled else {
+            stalledAudioPolls = 0
+            return
+        }
+        stalledAudioPolls += 1
+        guard stalledAudioPolls >= 2 else { return }
+        stalledAudioPolls = 0
+        audioRestartsThisCall += 1
+        dlog("[WATCHDOG] audible but not playing (restart #\(audioRestartsThisCall)) · \(audio.snapshot())\(interferenceShow.isActive ? " · \(interferenceShow.snapshot())" : "")")
+        if audioRestartsThisCall == 1 {
+            PerformUserLog.shared.log("⚠️ iOS stopped the song while the phone was ringing · restarting it · \(RingtoneAudioEngine.userAudioSummary())")
+        }
+        autoTriggerCooldownUntil = 0
+        if interferenceShow.isActive {
+            interferenceEngineLost("watchdog")
+        } else {
+            audio.resetAfterSilentStop()
+            isAudible = false
+            attemptAutoTrigger(source: "watchdog")
+        }
     }
 
     /// Disparo automático (CXCall, interrupción, ruta, sondeo…).
@@ -1003,7 +1099,7 @@ final class AppModel: ObservableObject {
             incomingDetectedAt = CACurrentMediaTime()
             callSignalActive = true
             hadCallWhileArmed = true
-            PerformUserLog.shared.log("Incoming call detected")
+            PerformUserLog.shared.log("Incoming call detected · app \(appStateLabel()) · \(RingtoneAudioEngine.userAudioSummary())")
             AlbumArtContactService.notePerformIncomingCall(source: "CXCall")
             VoiceSongSession.shared.callArrived(source: "CXCallObserver.incoming")
             NotesSongSession.shared.callArrived(source: "CXCallObserver.incoming")
@@ -1105,6 +1201,7 @@ final class AppModel: ObservableObject {
                 dlog("[AUDIO] interruption.began: not armed\(performed ? " (performed)" : "") → no standby, no trigger")
                 return
             }
+            logCallAudioOnce("interrupted", "iOS interrupted the app audio\(wasAudible ? " while the song was playing" : "") · app will try to restart it")
             audio.markStandbyAfterInterruption()
             callSignalActive = true
             incomingDetectedAt = CACurrentMediaTime()
@@ -1240,7 +1337,10 @@ final class AppModel: ObservableObject {
             return
         }
         syncOngoingIncomingCalls()
-        if !calls.ringingIncomingCalls().isEmpty, !isAudible {
+        guard !calls.ringingIncomingCalls().isEmpty else { return }
+        if isAudible {
+            verifyAudibleWhileRinging()
+        } else {
             attemptAutoTrigger(source: "CXCall.poll")
         }
     }
